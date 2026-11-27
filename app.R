@@ -35,64 +35,154 @@ selection_tables <- assessment_data %>%
 # ---------------------------
 # User Interface
 # ---------------------------
-ui <- 
-  # set page theme
-  fluidPage(theme = bs_theme(version = 5, bootswatch = "slate"),
-  # set the title
+ui <- fluidPage(
+
+  # Specify some image dimensions.
+  tags$head(
+  tags$style(HTML("
+    #processedPlot img {
+      max-width: 100%;
+      max-height: 300px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+  "))
+ ),
+
+  # Set page theme
+  theme = bs_theme(version = 5, bootswatch = "slate"),
+
+  # Set the title
   titlePanel("Lotti App Quality Checker"),
-  
-  # set the layout of the page to be a main page with a left-hand sidebar
+
   sidebarLayout(
+
+    # LEFT-HAND SIDEBAR
     sidebarPanel(
-      # set heading of the sidebar
-      h4("Controls"),
-      # specify a list of all the features the sidebar will contain
+
+      h4("Navigation"),
+
       actionButton("btn_prev", "Previous"),
       actionButton("btn_next", "Next"),
+
       br(), br(),
-      actionButton("save", "Save Data"),
+
+      h4("Call assessment"),
+
+      # Observer identity
+      selectInput(
+        inputId = "observer_id",
+        label = "Observer ID:",
+        choices = c("JRE", "AJdC"),
+        selected = "JRE"
+      ),
+
+      # Overlapping bird call
+      radioButtons(
+        inputId = "overlapping_call",
+        label = "Does another bird call overlap with this call?",
+        choices = c("No", "Yes"),
+        selected = "No",
+        inline = TRUE
+      ),
+
+      # Attrition
+      selectInput(
+        inputId = "attrition",
+        label = "Percentage of the call that has undergone attrition?",
+        choices = c(
+          "Not assessed" = "",
+          "0%" = "0",
+          "33.3%" = "33.3",
+          "66.6%" = "66.6",
+          "100%" = "100"
+        ),
+        selected = ""
+      ),
+
+      # External noise
+      selectInput(
+        inputId = "external_noise",
+        label = "Percentage of the figure that contains external noise?",
+        choices = c(
+          "Not assessed" = "",
+          "0%" = "0",
+          "33.3%" = "33.3",
+          "66.6%" = "66.6",
+          "100%" = "100"
+        ),
+        selected = ""
+      ),
+
+      # Comments
+      textAreaInput(
+        inputId = "comments",
+        label = "Additional comments:",
+        placeholder = "Enter any observations here in a concise and repeatable form with an '_' separating each comment.",
+        rows = 4,
+        width = "100%"
+      ),
+
+      br(),
+
+      # Save and download
+      actionButton("save", "Save Assessment"),
+
       br(), br(),
+
       downloadButton("download", "Download Data")
     ),
 
-  # set the layout of the main panel of the app
+    # MAIN PANEL
+    mainPanel(
 
-  mainPanel(  
-    # set a section which will allow for the user to choose which 
-    # selection table will be assessed.
-    selectInput(
-    inputId = "selection_table",
-    label = "Select a selection table:",
-    choices = selection_tables,
-    selected = selection_tables[1]
-    ),
-    
-    # for this app there should be two columns of the same width that
-    # display the original and processed spectrograms for a particular
-    # churr call 
-    fluidRow(  
-      column(
-        width = 6,
-        h4("Original Raven selection"),
-        plotOutput("originalPlot")
+      # Select selection table
+      selectInput(
+        inputId = "selection_table",
+        label = "Select a selection table:",
+        choices = selection_tables,
+        selected = selection_tables[1]
       ),
-  
-      column(
-        width = 6,
-        h4("Processed Lotti output"),
-        imageOutput("processedPlot")
-      )  
-    ),
 
-  br(),
+      br(),
 
-  h4(textOutput("info")),
+      # Display spectrograms side by side
+      fluidRow(
 
-  br(),
+        column(
+          width = 6,
+          h4("Original Raven selection"),
+          plotOutput("originalPlot",
+          height = "300px")
+        ),
 
-  verbatimTextOutput("wav_debug")
+        column(
+          width = 6,
+          h4("Processed Lotti output"),
+          imageOutput("processedPlot",
+          height = "300px")
+        )
+      ),
 
-)
+      br(),
+
+      h5("Data for current call:"),
+
+      br(),
+
+      # Information about current call
+      verbatimTextOutput("info"),
+ 
+      br(),
+
+      h5("Debugging Information for .wav file:"),
+
+      br(),
+
+      # Temporary diagnostic output
+      verbatimTextOutput("wav_debug")
+    )
   )
 )
 
