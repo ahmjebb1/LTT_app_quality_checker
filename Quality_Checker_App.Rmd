@@ -1,5 +1,5 @@
 ---
-title: "LTT Quality Checking App"
+title: "LTT Quality Checking App (Set-Up and Design)"
 author: "Alexandra Jebb de Calais"
 date: "2026-11-23"
 output: 
@@ -56,17 +56,6 @@ library(dplyr)
 
 #Forward piping
 library(magrittr)
-
-#Visualise spectrograms
-library(tuneR)
-library(seewave)
-
-#Shiny Apps
-library(shiny)
-library(shinyFiles)
-
-#Shiny dark theme
-library(bslib)
 ```
 
 ## Data Handling (Selection Tables)
@@ -184,112 +173,11 @@ assessment_data %>%
   )
 ```
 
-## Shiny App (Set-up Steps)
-
-Sets up for sequential sampling and saving of selection tables.
+Save the assessment dataset for use in the app.
 
 ```{r}
-# Get the available selection tables
-selection_tables <- assessment_data %>%
-                    filter(!is.na(image_path)) %>%
-                    distinct(selection_table) %>%
-                    arrange(selection_table) %>%
-                    pull(selection_table)
-```
-
-## Shiny App (Development)
-
-**Development Structure**
-
-Component	Function
-1. Navigation	Move between calls and selection tables
-2. Image comparison	Display original and processed spectrograms
-3. Quality assessment	Score noise, attrition and overlap
-4. Annotation	Add observer notes and assessment status
-5. Progress tracking	Save assessments and resume work
-
-Create the Shiny app
-
-```{r}
-# ---------------------------
-# User Interface
-# ---------------------------
-ui <- 
-  # set page theme
-  fluidPage(theme = bs_theme(version = 5, bootswatch = "slate"),
-  # set the title
-  titlePanel("Lotti App Quality Checker"),
-  
-  # set the layout of the page to be a main page with a left-hand sidebar
-  sidebarLayout(
-    sidebarPanel(
-      # set heading of the sidebar
-      h4("Controls"),
-      # specify a list of all the features the sidebar will contain
-      actionButton("btn_prev", "Previous"),
-      actionButton("btn_next", "Next"),
-      br(), br(),
-      actionButton("save", "Save Data"),
-      br(), br(),
-      downloadButton("download", "Download Data")
-    ),
-
-  # set the layout of the main panel of the app
-
-  mainPanel(  
-    # set a section which will allow for the user to choose which 
-    # selection table will be assessed.
-    selectInput(
-    inputId = "selection_table",
-    label = "Select a selection table:",
-    choices = selection_tables,
-    selected = selection_tables[1]
-    ),
-    
-    # for this app there should be two columns of the same width that
-    # display the original and processed spectrograms for a particular
-    # churr call 
-    fluidRow(  
-      column(
-        width = 6,
-        h4("Original Raven selection"),
-        plotOutput("originalPlot")
-      ),
-  
-      column(
-        width = 6,
-        h4("Processed Lotti output"),
-        imageOutput("processedPlot")
-      )  
-    ),
-
-  br(),
-
-  h4(textOutput("info"))
-
+saveRDS(
+  assessment_data,
+  "Data/assessment_data.rds"
 )
-  )
-)
-
-# ---------------------------
-# Temporary Server
-# ---------------------------
-
-server <- function(input, output, session) {
-  # Empty for now
-}
-
-# ---------------------------
-# Run App
-# ---------------------------
-
-shinyApp(ui = ui, server = server)
 ```
-
-
-
-
-
-
-
-
