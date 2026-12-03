@@ -1,46 +1,22 @@
 ---
-title: "LTT Quality Checking App (Set-Up and Design)"
+title: "LTT Quality Checking App Data Set-Up"
 author: "Alexandra Jebb de Calais"
 date: "2026-11-23"
 output: 
   html_document
 ---
 
-## Objectives
+## App Objectives
 
-- To create an app that will present a simultaneous image of both the processed churr within the Lotti App and the original selection made.
+- To create an app that will present a simultaneous image of both the processed churr within the Lotti App and the original selection made through Raven Lite.
 
 - To provide a metric of scoring the quality of each image for background noise, call attrition and overlap with other signals.
 
-- To potentially allow users to make new notes or annotations for calls to be saved and downloaded as .csv files later on.
+- To allow users to make new notes or annotations for calls to be saved and downloaded as csv files.
 
-- To provide a record of where an observer got to with processing the data, maybe a save point per file processed so that observers keep a record of when each call was processed and when.
+## File Objectives
 
-## Suggested Development Structure
-
-Stage 1 — Import original Raven selection tables
-- Import all selection tables using imp_raven().
-- Retain Selection, Annotation, start_time, end_time and sound_file.
-- Extract ring ID and call type from Annotation.
-
-
-Stage 2 — Import processed Lotti images
-- Locate all PNG files.
-- Extract ring ID and selection number from filenames.
-- Record their file paths and source folders.
-
-
-Stage 3 — Match original and processed selections
-- Match using ring ID and Selection.
-- Retain source audio and selection table identifiers.
-- Flag missing or duplicated matches.
-
-
-Stage 4 — Prepare Shiny assessment dataset
-- Generate original spectrograms.
-- Load processed PNGs.
-- Combine metadata.
-- Prepare records for assessment.
+- To create the dataset required for the app to function.
 
 ## Package Library
 
@@ -178,6 +154,6 @@ Save the assessment dataset for use in the app.
 ```{r}
 saveRDS(
   assessment_data,
-  "Data/assessment_data.rds"
+  "[LOCAL_PATH]"
 )
 ```

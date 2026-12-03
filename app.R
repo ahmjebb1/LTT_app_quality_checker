@@ -19,7 +19,24 @@ audio_path <- "[LOCAL_PATH]"
 # ---------------------------
 
 assessment_data <- readRDS(
-  "data/assessment_data.rds"
+  "[LOCAL_PATH]"
+)
+
+# ---------------------------
+# Define where assessed data will be stored after the app is closed
+# ---------------------------
+
+# Define where assessment data will be saved
+assessment_file <- file.path(
+  "[LOCAL_PATH]",
+  "Lotti_Assessments.csv"
+)
+
+# Create the assessments folder if it doesn't exist
+dir.create(
+  dirname(assessment_file),
+  showWarnings = FALSE,
+  recursive = TRUE
 )
 
 # ---------------------------
@@ -94,8 +111,9 @@ ui <- fluidPage(
         choices = c(
           "Not assessed" = "",
           "0%" = "0",
-          "33.3%" = "33.3",
-          "66.6%" = "66.6",
+          "25%" = "25",
+          "50%" = "50",
+          "75%" = "75",
           "100%" = "100"
         ),
         selected = ""
@@ -108,8 +126,9 @@ ui <- fluidPage(
         choices = c(
           "Not assessed" = "",
           "0%" = "0",
-          "33.3%" = "33.3",
-          "66.6%" = "66.6",
+          "25%" = "25",
+          "50%" = "50",
+          "75%" = "75",
           "100%" = "100"
         ),
         selected = ""
@@ -198,6 +217,37 @@ server <- function(input, output, session) {
   )
 
   # ---------------------------
+  # Generate dataframe to store assessments
+  # ---------------------------
+
+  # Load existing assessments, or create an empty data frame
+  assessment_records <- reactiveVal({
+  
+    if (file.exists(assessment_file)) {
+  
+      read.csv(
+        assessment_file,
+        stringsAsFactors = FALSE,
+        check.names = FALSE
+      )
+  
+    } else {
+  
+      assessment_data[0, ] %>%
+        mutate(
+          observer_id = character(),
+          overlapping_call = character(),
+          attrition = character(),
+          external_noise = character(),
+          comments = character(),
+          assessment_datetime = character()
+        )
+  
+    }
+  
+  })
+
+  # ---------------------------
   # Load calls from selected table
   # ---------------------------
 
@@ -272,6 +322,43 @@ server <- function(input, output, session) {
 
     table_data()[rv$index, , drop = FALSE]
 
+  })
+
+  # ---------------------------
+  # Reset assessment inputs when call changes
+  # ---------------------------
+
+  # Reset assessment fields when moving to a new call
+  observeEvent(current_call(), {
+  
+    # Reset overlap to No
+    updateRadioButtons(
+      session,
+      "overlapping_call",
+      selected = "No"
+    )
+  
+    # Reset attrition
+    updateSelectInput(
+      session,
+      "attrition",
+      selected = ""
+    )
+  
+    # Reset external noise
+    updateSelectInput(
+      session,
+      "external_noise",
+      selected = ""
+    )
+  
+    # Clear comments
+    updateTextAreaInput(
+      session,
+      "comments",
+      value = ""
+    )
+  
   })
 
   # ---------------------------
@@ -382,10 +469,108 @@ output$originalPlot <- renderPlot({
 })
 
 # ---------------------------
-# Debug
+# Save assessment
+# ---------------------------
+
+# Save assessment when button is clicked
+observeEvent(input$save, {
+
+  # Get the currently displayed call
+  this_call <- current_call()
+
+  # Create a new assessment record
+  new_assessment <- this_call %>%
+    mutate(
+      observer_id = input$observer_id,
+      overlapping_call = input$overlapping_call,
+      attrition = input$attrition,
+      external_noise = input$external_noise,
+      comments = input$comments,
+      assessment_datetime = format(
+      Sys.time(),
+      "%Y-%m-%d %H:%M:%S")
+    )
+
+  # Add the new assessment to the stored records
+  updated_records <- bind_rows(
+    assessment_records(),
+    new_assessment
+  )
+
+  # Update the reactive data frame
+  assessment_records(updated_records)
+
+  # Write all assessments to the permanent CSV
+  write.csv(
+    updated_records,
+    assessment_file,
+    row.names = FALSE,
+    na = ""
+  )
+
+  # Notify the observer
+  showNotification(
+    "Assessment saved successfully!",
+    type = "message"
+  )
+
+})
+
+# ---------------------------
+# Download assessment data
+# ---------------------------
+
+# Download saved assessments as a CSV
+output$download <- downloadHandler(
+
+  filename = function() {
+    paste0(
+      Sys.Date(),
+      "_Lotti_Assessments.csv"
+    )
+  },
+
+  content = function(file) {
+
+    write.csv(
+      assessment_records(),
+      file,
+      row.names = FALSE,
+      na = ""
+    )
+
+  }
+
+)
+
+# ---------------------------
+# Debug (Audio)
 # ---------------------------
 
 output$wav_debug <- renderText({
+
+  this_call <- current_call()
+
+  wav_file <- paste0(this_call$sound_file, ".wav")
+
+  wav_full_path <- file.path(
+    audio_path,
+    wav_file
+  )
+
+  paste(
+    "Sound file:", wav_file,
+    "\nFull path:", wav_full_path,
+    "\nFile exists:", file.exists(wav_full_path)
+  )
+
+})
+
+# ---------------------------
+# Debug (PNGs)
+# ---------------------------
+
+output$png_debug <- renderText({
 
   this_call <- current_call()
 
