@@ -1,0 +1,3 @@
+cat > replace_paths.txt <<'EOF'
+regex:[A-Za-z]:[/\\][^&"]*==>[LOCAL_PATH]
+EOF
