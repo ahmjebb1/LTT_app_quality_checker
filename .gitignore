@@ -1,8 +1,7 @@
 # Exclude saved assessment results
 assessments/*.csv
 
-# Exclude raw data
-# Exclude saved assessment results
-Audio_Files/*
-Processed_Data/*
-Selection_Tables/*
+# Exclude raw data (and nested raw data)
+**/Audio_Files/
+**/Processed_Data/
+**/Selection_Tables/
