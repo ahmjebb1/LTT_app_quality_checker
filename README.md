@@ -8,6 +8,8 @@
 
 - To allow users to make new notes or annotations for calls to be saved and downloaded as csv files.
 
+***
+
 ### DIY Instructions
 
 **Dataset Set-Up**
@@ -32,7 +34,9 @@ Small debugging checks can be made by checking the subscript at the bottom of th
 
 Other queries can be directed to a.h.jebb@sheffield.ac.uk.
 
-## Contributing to Repository
+***
+
+### Contributing to Repository
 
 If a user is also a contributor to the repository there is one important note they may need to follow. As much of the app is based on personal file paths the file *replace_paths.txt* provides lines of Git Bash to be run before commit to remove any of this personal data. 
 
