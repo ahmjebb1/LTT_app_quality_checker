@@ -32,3 +32,33 @@ Small debugging checks can be made by checking the subscript at the bottom of th
 
 Other queries can be directed to a.h.jebb@sheffield.ac.uk.
 
+## Contributing to Repository
+
+If a user is also a contributor to the repository there is one important note they may need to follow. As much of the app is based on personal file paths the file *replace_paths.txt* provides lines of Git Bash to be run before commit to remove any of this personal data. 
+
+The following code chunk provides the reccomended procedure to remove file paths:
+
+```
+All this code is run as part of Git Bash. The function is to replace all file paths in files before uploading them to GitHub repositories and replace the paths with an easily searchable placeholder term: "LOCAL_PATH". Note it should also screen historical commits and change those as well.
+
+**IMPORTANT: Checking git history for local file paths (we may want to remove them for personal privacy)**
+git log --all -p -- '*.R' '*.Rmd' | grep -E '^\+.*[A-Za-z]:[/\\]|^-.*[A-Za-z]:[/\\]'
+
+*If local file paths are found you may create a file in your directory called replace_paths.txt with the following code line saved within*
+cat > replace_paths.txt <<'EOF'
+regex:[A-Za-z]:[/\\][^&"]*==>[LOCAL_PATH]
+EOF
+
+*then running this in a git bash command line will hopefully remove both current and historical paths in commits and replace them with LOCAL_PATH*
+python -m git_filter_repo --force --replace-text replace_paths.txt
+
+*Run the check for file paths again*
+git log --all -p -- '*.R' '*.Rmd' | grep -E '^\+.*[A-Za-z]:[/\\]|^-.*[A-Za-z]:[/\\]'
+
+*Check for instances of replacement text (In this case LOCAL_PATH)*
+git log --all -p -- '*.R' '*.Rmd' | grep '\[LOCAL_PATH\]'
+
+*OR search for specific instances of text you wanted to replace. For example, C drive and X drive paths*
+git log --all -p | grep -F 'C:/'
+git log --all -p | grep -F 'X:/'
+```
