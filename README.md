@@ -10,6 +10,8 @@
 
 ***
 
+***
+
 ### DIY Instructions
 
 **Dataset Set-Up**
@@ -51,9 +53,9 @@ All this code is run as part of Git Bash. The function is to replace all file pa
 git log --all -p -- '*.R' '*.Rmd' | grep -E '^\+.*[A-Za-z]:[/\\]|^-.*[A-Za-z]:[/\\]'
 
 *If local file paths are found you may create a file in your directory called replace_paths.txt with the following code line saved within*
-***REMOVED***
+cat > replace_paths.txt <<'EOF'
 regex:[A-Za-z]:[/\\][^&"]*==>[LOCAL_PATH]
-***REMOVED***
+EOF
 
 *then running this in a git bash command line will hopefully remove both current and historical paths in commits and replace them with LOCAL_PATH*
 python -m git_filter_repo --force --replace-text replace_paths.txt
@@ -65,4 +67,6 @@ git log --all -p -- '*.R' '*.Rmd' | grep -E '^\+.*[A-Za-z]:[/\\]|^-.*[A-Za-z]:[/
 git log --all -p -- '*.R' '*.Rmd' | grep '\[LOCAL_PATH\]'
 
 *OR search for specific instances of text you wanted to replace. For example, C drive and X drive paths*
-git log --all -p | grep -F '[LOCAL_PATH]
+git log --all -p | grep -F 'C:/'
+git log --all -p | grep -F 'X:/'
+```
