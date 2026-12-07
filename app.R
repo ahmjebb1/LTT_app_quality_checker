@@ -7,17 +7,20 @@ library(bslib)
 library(dplyr)
 library(tuneR)
 library(seewave)
+library(DT)
 
 # ---------------------------
 # Audio File locations
 # ---------------------------
 
+#Path to audio file folder.
 audio_path <- "[LOCAL_PATH]"
 
 # ---------------------------
 # Load assessment data
 # ---------------------------
 
+#Path to the RDS file containing the assessment data.
 assessment_data <- readRDS(
   "[LOCAL_PATH]"
 )
@@ -27,6 +30,7 @@ assessment_data <- readRDS(
 # ---------------------------
 
 # Define where assessment data will be saved
+# Change "[LOCAL_PATH]" to the desired path on your local machine.
 assessment_file <- file.path(
   "[LOCAL_PATH]",
   "Lotti_Assessments.csv"
@@ -200,7 +204,15 @@ ui <- fluidPage(
       br(),
 
       # Temporary diagnostic output
-      verbatimTextOutput("wav_debug")
+      verbatimTextOutput("wav_debug"),
+      
+      # Displaying already saved data.
+      br(),
+      hr(),
+      
+      h3("Saved Assessment Data"),
+      
+      DTOutput("assessment_table")
     )
   )
 )
@@ -585,6 +597,26 @@ output$png_debug <- renderText({
     "Sound file:", wav_file,
     "\nFull path:", wav_full_path,
     "\nFile exists:", file.exists(wav_full_path)
+  )
+
+})
+
+# ---------------------------
+# Visualize Saved Data
+# ---------------------------
+
+output$assessment_table <- renderDT({
+
+  datatable(
+    assessment_records(),
+
+    options = list(
+      pageLength = 10,
+      scrollX = TRUE,
+      autoWidth = TRUE
+    ),
+
+    rownames = FALSE
   )
 
 })

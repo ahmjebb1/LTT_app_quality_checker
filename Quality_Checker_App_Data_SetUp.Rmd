@@ -38,7 +38,7 @@ library(magrittr)
 
 Import a new dataset containing all the selection tables to be assessed in the dataset checking.
 
-NB directory path should be changed if a new dataset wants to be attempted.
+NB directory path should be changed if a new dataset wants to be attempted. When using a new install from GitHub you can find all places that these need to be changed by searching for "[LOCAL_PATH]"
 
 ```{r}
 # Define your root directory that contains selection tables (may contain multiple folders)

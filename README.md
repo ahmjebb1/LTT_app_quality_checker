@@ -32,6 +32,8 @@ Please note that the app will continue saving into the same .csv every time it i
 
 Small debugging checks can be made by checking the subscript at the bottom of the main panel. This debugging section will at least indicate if the .wav audio file was successfully found and matched up with selection data.
 
+Checks for saving data successfully can be made my scrolling down to the bottom of the app and examining the dataset. Note that if the .csv is opened during scoring and when the app is active it will prevent any further saving to the .csv data file.
+
 Other queries can be directed to a.h.jebb@sheffield.ac.uk.
 
 ***
